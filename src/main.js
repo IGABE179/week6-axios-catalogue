@@ -3,6 +3,7 @@ import axios from "axios"
 import { getErrorMessage } from "./api/errors.js"
 import { getCategories, getProduct, getProducts, getProductsByCategory, searchProducts } from "./api/products.js"
 import { productCard, productDetails, skeletonCards } from "./render.js"
+import { renderError, setupOfflineBanner } from "./ui.js"
 
 const PAGE_SIZE = 12
 const $ = (selector) => document.querySelector(selector)
@@ -41,10 +42,14 @@ function showLoading() {
   loadMoreBtn.hidden = true
 }
 
-function showError(error) {
-  grid.replaceChildren()
-  status.textContent = `Something went wrong: ${getErrorMessage(error)}`
+// Shows the friendly message with a "Try again" button that repeats the failed action
+function showError(error, retry) {
+  const message = error.userMessage ?? getErrorMessage(error)
+  if (!message) return // cancelled: nothing to show
+  console.error(error) // technical details for developers
+  status.textContent = ""
   loadMoreBtn.hidden = true
+  renderError(grid, message, retry)
 }
 
 async function loadFirstPage(signal) {
@@ -56,7 +61,7 @@ async function loadFirstPage(signal) {
     render()
   } catch (error) {
     if (axios.isCancel(error)) return // a newer search replaced this one
-    showError(error)
+    showError(error, () => loadFirstPage())
   }
 }
 
@@ -77,7 +82,7 @@ async function init() {
     state.total = total
     render()
   } catch (error) {
-    showError(error)
+    showError(error, init)
   }
 }
 
@@ -110,7 +115,7 @@ loadMoreBtn.addEventListener("click", async () => {
     state.products = [...state.products, ...products] // new array, not push
     render()
   } catch (error) {
-    status.textContent = `Could not load more: ${getErrorMessage(error)}`
+    status.textContent = `Could not load more: ${error.userMessage ?? getErrorMessage(error)}`
   } finally {
     loadMoreBtn.disabled = false
     loadMoreBtn.textContent = "Load more"
@@ -128,8 +133,9 @@ grid.addEventListener("click", async (event) => {
     const product = await getProduct(card.dataset.id)
     dialogBody.replaceChildren(productDetails(product))
   } catch (error) {
-    dialogBody.textContent = `Could not load details: ${getErrorMessage(error)}`
+    dialogBody.textContent = `Could not load details: ${error.userMessage ?? getErrorMessage(error)}`
   }
 })
 
+setupOfflineBanner(document.querySelector("#offline-banner"))
 init()
