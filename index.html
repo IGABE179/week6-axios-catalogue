@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Catalogue · Axios</title>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <main class="mx-auto max-w-6xl p-6">
+      <header class="mb-6">
+        <h1 class="text-3xl font-bold">Product Catalogue</h1>
+        <p class="text-slate-600">An Axios service layer on the DummyJSON API.</p>
+      </header>
+
+      <section class="mb-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2" aria-label="Filters">
+        <label class="text-sm font-medium">
+          Search
+          <input id="search" type="search" placeholder="Search products…" class="mt-1 w-full rounded-lg border border-slate-300 p-2" />
+        </label>
+        <label class="text-sm font-medium">
+          Category
+          <select id="category" class="mt-1 w-full rounded-lg border border-slate-300 p-2">
+            <option value="">All categories</option>
+          </select>
+        </label>
+      </section>
+
+      <p id="status" class="mb-3 text-sm text-slate-600" aria-live="polite"></p>
+      <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+      <div class="mt-6 text-center">
+        <button id="load-more" type="button" hidden class="rounded-lg bg-indigo-600 px-5 py-2 text-white disabled:opacity-50">Load more</button>
+      </div>
+    </main>
+
+    <dialog id="details" aria-labelledby="dialog-title" class="m-auto w-full max-w-lg rounded-xl p-6 backdrop:bg-slate-900/50">
+      <div id="details-body"></div>
+      <form method="dialog" class="mt-4 text-right">
+        <button class="rounded-lg border border-slate-300 px-4 py-2">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
